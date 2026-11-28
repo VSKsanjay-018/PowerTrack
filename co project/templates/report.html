@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report Outage - PowerTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .report-container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .report-header {
+            background: linear-gradient(135deg, #123c69, #2874a6);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #2874a6;
+        }
+
+        #map {
+            height: 350px;
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .map-info {
+            background: #eaf4ff;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            color: #24547a;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #2874a6;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #123c69;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2874a6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+    <div style="text-align: right; margin: 20px 30px;">
+
+    <label>{{ t['language'] }}:</label>
+
+    <select onchange="window.location.href='/set-language/' + this.value">
+
+        <option value="en"
+        {% if session.get('language', 'en') == 'en' %}selected{% endif %}>
+            English
+        </option>
+
+        <option value="kn"
+        {% if session.get('language') == 'kn' %}selected{% endif %}>
+            ಕನ್ನಡ
+        </option>
+
+        <option value="hi"
+        {% if session.get('language') == 'hi' %}selected{% endif %}>
+            हिन्दी
+        </option>
+
+    </select>
+
+</div>
+
+<div class="report-container">
+
+    <div class="report-header">
+
+        <h1>{{ t['report_title'] }}</h1>
+
+        <p>
+            Help us identify electricity problems
+            and improve power restoration in your locality.
+        </p>
+
+    </div>
+
+
+    <div class="form-card">
+
+        <form action="/report" method="POST">
+
+            <div class="form-group">
+
+                <label>{{ t['name'] }}</label>
+
+                <input type="text"
+                       name="name"
+                       placeholder="{{ t['enter_name'] }}"
+                       required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>{{ t['locality'] }}</label>
+
+                <input type="text"
+                       name="locality"
+                       placeholder="{{ t['enter_locality'] }}"
+                       required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>{{ t['street'] }}</label>
+
+                <input type="text"
+                       name="street"
+                       placeholder="{{ t['enter_street'] }}"
+                       required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>{{ t['select_location'] }} 📍</label>
+
+                <div class="map-info">
+                    <div class="map-info">
+                        {{ t['map_instruction'] }}
+                    </div>
+                </div>
+
+                <div id="map"></div>
+
+                <input type="hidden"
+                       name="latitude"
+                       id="latitude"
+                       required>
+
+                <input type="hidden"
+                       name="longitude"
+                       id="longitude"
+                       required>
+
+                <p id="location-status">
+                    {{ t['location_not_selected'] }}
+                </p>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>{{ t['problem_description'] }}</label>
+
+                <textarea name="description"
+                          placeholder="{{ t['describe_problem'] }}"
+                          required></textarea>
+
+            </div>
+
+
+            <button type="submit" class="submit-btn">
+                {{ t['submit_report'] }} ⚡
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <a href="/" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+
+<script>
+
+var map = L.map('map').setView([12.9716, 77.5946], 11);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+var marker;
+
+map.on('click', function(e) {
+
+    var lat = e.latlng.lat;
+    var lng = e.latlng.lng;
+
+    document.getElementById('latitude').value = lat;
+    document.getElementById('longitude').value =lng;
+    document.getElementById('location-status').innerText =
+        "Location selected: " + lat.toFixed(5) + ", " + lng.toFixed(5);
+
+    if (marker) {
+        map.removeLayer(marker);
+    }
+
+    marker = L.marker([lat, lng]).addTo(map);
+
+    marker.bindPopup("Selected Outage Location").openPopup();
+
+});
+
+</script>
+
+</body>
+</html>

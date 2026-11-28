@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>PowerTrack | Admin Control Center</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="admin-container">
+
+    <!-- Top Navigation -->
+    <header class="admin-header">
+
+        <div>
+            <h1>⚡ PowerTrack</h1>
+            <p>Electricity Management Control Center</p>
+        </div>
+
+        <div class="admin-header-actions">
+            <a href="/admin/map" class="admin-map-btn">
+                🗺️ View Outage Map
+            </a>
+
+            <a href="/" class="admin-home-btn">
+                User Dashboard
+            </a>
+            <a href="/logout" class="admin-logout-btn">
+                🚪 Logout
+            </a>
+        </div>
+
+    </header>
+
+
+    <!-- Page Heading -->
+    <section class="admin-welcome">
+
+        <div>
+            <h2>Admin Control Center</h2>
+            <p>Monitor and manage electricity complaints across localities.</p>
+        </div>
+
+        <span class="admin-live">
+            ● SYSTEM ACTIVE
+        </span>
+
+    </section>
+
+
+    <!-- Statistics -->
+    {% set stats = namespace(total=0, reported=0, progress=0, resolved=0) %}
+
+    {% for r in reports %}
+        {% set stats.total = stats.total + 1 %}
+
+        {% if r.status == 'Reported' %}
+            {% set stats.reported = stats.reported + 1 %}
+        {% elif r.status == 'In Progress' %}
+            {% set stats.progress = stats.progress + 1 %}
+        {% elif r.status == 'Resolved' %}
+            {% set stats.resolved = stats.resolved + 1 %}
+        {% endif %}
+    {% endfor %}
+
+
+    <section class="admin-stats">
+
+        <div class="admin-stat-card">
+            <span>📋</span>
+            <h3>Total Complaints</h3>
+            <h1>{{ stats.total }}</h1>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>⚠️</span>
+            <h3>Reported</h3>
+            <h1>{{ stats.reported }}</h1>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>🔧</span>
+            <h3>In Progress</h3>
+            <h1>{{ stats.progress }}</h1>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>✅</span>
+            <h3>Resolved</h3>
+            <h1>{{ stats.resolved }}</h1>
+        </div>
+
+    </section>
+
+
+    <!-- Complaint Management -->
+    <section class="admin-table-section">
+
+        <div class="admin-section-heading">
+            <div>
+                <h2>Complaint Management</h2>
+                <p>Review reports and manage department operations.</p>
+            </div>
+
+            <span class="admin-count">
+                {{ stats.total }} Reports
+            </span>
+        </div>
+
+
+        <div class="admin-table-wrapper">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Resident</th>
+                        <th>Location</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                        <th>Department Management</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for r in reports %}
+
+                    <tr>
+
+                        <td>#{{ r.id }}</td>
+
+                        <td>
+                            <strong>{{ r.name }}</strong>
+                        </td>
+
+                        <td>
+                            <strong>{{ r.locality }}</strong>
+                            <small>{{ r.street }}</small>
+                        </td>
+
+                        <td class="admin-description">
+                            {{ r.description }}
+                        </td>
+
+                        <td>
+                            <span class="admin-status
+                                {% if r.status == 'Resolved' %}
+                                    status-resolved
+                                {% elif r.status == 'In Progress' %}
+                                    status-progress
+                                {% else %}
+                                    status-reported
+                                {% endif %}">
+                                {{ r.status }}
+                            </span>
+                        </td>
+
+
+                        <!-- Complaint Status Update -->
+                        <td>
+
+                            <form
+                                action="{{ url_for('update', id=r.id) }}"
+                                method="POST"
+                                class="admin-form">
+
+                                <select name="status">
+
+                                    <option value="Reported"
+                                        {% if r.status == 'Reported' %}selected{% endif %}>
+                                        Reported
+                                    </option>
+
+                                    <option value="In Progress"
+                                        {% if r.status == 'In Progress' %}selected{% endif %}>
+                                        In Progress
+                                    </option>
+
+                                    <option value="Resolved"
+                                        {% if r.status == 'Resolved' %}selected{% endif %}>
+                                        Resolved
+                                    </option>
+
+                                </select>
+
+                                <button type="submit" class="admin-update-btn">
+                                    Update
+                                </button>
+
+                            </form>
+
+                        </td>
+
+
+                        <!-- Department Management -->
+                        <td class="department-cell">
+
+                            {% if not r.department_ref %}
+
+                                <form
+                                    action="{{ url_for('forward_to_department', id=r.id) }}"
+                                    method="POST">
+
+                                    <button type="submit"
+                                    class="admin-forward-btn">
+                                        ⚡ Forward to BESCOM
+                                    </button>
+
+                                </form>
+
+                                <small>Not yet forwarded</small>
+
+                            {% else %}
+
+                                <div class="department-info">
+
+                                    <strong>{{ r.department_ref }}</strong>
+
+                                    <span class="admin-status status-progress">
+                                        {{ r.department_status }}
+                                    </span>
+
+                                </div>
+
+
+                                <form
+                                    action="{{ url_for('update_department_status', id=r.id) }}"
+                                    method="POST"
+                                    class="admin-department-form">
+
+                                    <label>Department Status</label>
+
+                                    <select name="department_status" required>
+
+                                        <option value="Submitted"
+                                            {% if r.department_status == 'Submitted' %}selected{% endif %}>
+                                            Submitted
+                                        </option>
+
+                                        <option value="Assigned"
+                                            {% if r.department_status == 'Assigned' %}selected{% endif %}>
+                                            Assigned
+                                        </option>
+
+                                        <option value="Technician Dispatched"
+                                            {% if r.department_status == 'Technician Dispatched' %}selected{% endif %}>
+                                            Technician Dispatched
+                                        </option>
+
+                                        <option value="Resolved"
+                                            {% if r.department_status == 'Resolved' %}selected{% endif %}>
+                                            Resolved
+                                        </option>
+
+                                    </select>
+
+
+                                    <label>Assigned Technician</label>
+
+                                    <input
+                                        type="text"
+                                        name="assigned_technician"
+                                        value="{{ r.assigned_technician or '' }}"
+                                        placeholder="Technician name">
+
+
+                                    <label>Resolution Details</label>
+
+                                    <textarea
+                                        name="resolution_details"
+                                        placeholder="Enter resolution details">{{ r.resolution_details or '' }}</textarea>
+
+
+                                    <button type="submit"
+                                    class="admin-update-btn">
+                                        Update Department
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="admin-empty">
+                            ⚡ No outage complaints have been reported yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <footer class="admin-footer">
+        PowerTrack © 2026 | Electricity Outage Management System
+    </footer>
+
+</div>
+
+</body>
+</html>

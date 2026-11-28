@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PowerTrack - Outage Map</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        #map {
+            height: 600px;
+            width: 100%;
+            border: 2px solid #333;
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #222;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>⚡ PowerTrack - Active Outage Map</h1>
+
+    <p>Locations of currently active power outages.</p>
+
+    <!-- Map container -->
+    <div id="map"></div>
+
+    <!-- Outage data from Flask -->
+    <script type="application/json" id="reports-data">
+        {{ reports | tojson }}
+    </script>
+
+    <script>
+
+        // Initialize map
+        var map = L.map('map').setView([20.5937, 78.9629], 5);
+
+        // Load OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Get reports from Flask
+        var reports = JSON.parse(
+            document.getElementById('reports-data').textContent
+        );
+
+        // Display outage markers
+        reports.forEach(function(r) {
+
+            var marker = L.marker([
+                r.latitude,
+                r.longitude
+            ]).addTo(map);
+
+            marker.bindPopup(
+                "<b>Locality:</b> " + r.locality +
+                "<br><b>Street:</b> " + r.street +
+                "<br><b>Status:</b> " + r.status +
+                "<br><b>Issue:</b> " + r.description
+            );
+
+        });
+
+        // Automatically zoom to outage locations
+        if (reports.length > 0) {
+
+            var bounds = L.latLngBounds(
+                reports.map(r => [r.latitude, r.longitude])
+            );
+
+            map.fitBounds(bounds, {
+                padding: [30, 30]
+            });
+
+        }
+
+    </script>
+
+    <br>
+
+    <a href="/admin">Back to Admin Dashboard</a>
+
+</body>
+</html>

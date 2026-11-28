@@ -1,0 +1,685 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    background: #f3f6fb;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #10243a;
+    color: white;
+    padding: 25px 20px;
+    position: fixed;
+}
+
+.sidebar h2 {
+    margin-bottom: 40px;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+.sidebar a:hover {
+    background: #244968;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 35px;
+    width: calc(100% - 240px);
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+header p {
+    color: #777;
+    margin-top: 8px;
+}
+
+.cards {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    flex: 1;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px #ddd;
+}
+
+.card h3 {
+    color: #666;
+}
+
+.card h1 {
+    margin-top: 15px;
+    color: #1676c5;
+}
+
+.report-section {
+    background: #dceeff;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.report-section p {
+    margin: 12px 0;
+}
+
+button {
+    background: #0878d1;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #005da8;
+}
+
+.recent {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.active {
+    color: orange;
+}
+
+.resolved {
+    color: green;
+}
+form {
+    max-width: 600px;
+}
+
+label {
+    display: block;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+textarea {
+    height: 120px;
+    resize: vertical;
+}
+
+form button {
+    margin-top: 20px;
+}
+select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-bottom: 5px;
+}
+
+td form {
+    min-width: 130px;
+}
+/* =================================
+   POWERTRACK PROFESSIONAL UI
+================================= */
+
+/* General appearance */
+
+body {
+    background: #f4f7fb;
+    color: #243247;
+    font-family: Arial, sans-serif;
+}
+
+/* Sidebar upgrade */
+
+.sidebar {
+    background: linear-gradient(180deg, #10243a, #173e60);
+    box-shadow: 3px 0 15px rgba(0,0,0,0.08);
+    z-index: 1000;
+}
+
+.sidebar h2 {
+    font-size: 24px;
+    letter-spacing: 0.5px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.sidebar a {
+    transition: all 0.3s ease;
+    font-size: 15px;
+}
+
+.sidebar a:hover {
+    background: #2874a6;
+    padding-left: 22px;
+}
+
+/* Main dashboard */
+
+.main {
+    padding: 35px;
+}
+
+header h1 {
+    font-size: 28px;
+    color: #10243a;
+}
+
+header p {
+    font-size: 14px;
+}
+
+/* Dashboard cards */
+
+.card {
+    border: 1px solid #edf0f5;
+    box-shadow: 0 4px 15px rgba(16,36,58,0.06);
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(16,36,58,0.12);
+}
+
+.card h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.card h1 {
+    font-size: 32px;
+}
+
+/* Tables */
+
+.recent {
+    border: 1px solid #edf0f5;
+    box-shadow: 0 4px 15px rgba(16,36,58,0.05);
+    overflow-x: auto;
+}
+
+table {
+    border-spacing: 0;
+}
+
+th {
+    background: #f1f5fa;
+    color: #334b65;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+td {
+    color: #526176;
+    font-size: 14px;
+}
+
+tr:hover td {
+    background: #f8fbff;
+}
+
+/* Buttons */
+
+button,
+.action-btn,
+.submit-btn {
+    transition: all 0.25s ease;
+}
+
+button:hover,
+.action-btn:hover,
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(8,120,209,0.2);
+}
+
+/* Forms */
+
+input,
+textarea,
+select {
+    border: 1px solid #d8e0ea;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: #2874a6;
+    box-shadow: 0 0 0 3px rgba(40,116,166,0.12);
+}
+
+/* Responsive design */
+
+@media screen and (max-width: 768px) {
+
+    .sidebar {
+        width: 180px;
+        padding: 20px 10px;
+    }
+
+    .main {
+        margin-left: 180px;
+        width: calc(100% - 180px);
+        padding: 20px;
+    }
+
+    .cards {
+        flex-direction: column;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+
+    .sidebar {
+        width: 65px;
+        padding: 15px 5px;
+        overflow: hidden;
+    }
+
+    .sidebar h2 {
+        font-size: 11px;
+    }
+
+    .sidebar a {
+        font-size: 10px;
+        padding: 10px 3px;
+        overflow-wrap: anywhere;
+    }
+
+    .main {
+        margin-left: 65px;
+        width: calc(100% - 65px);
+        padding: 12px;
+    }
+
+}
+/* ==================================
+   POWERTRACK ADMIN CONTROL CENTER
+================================== */
+
+.admin-container {
+    width: 100%;
+    min-height: 100vh;
+    padding: 30px;
+    background: #f4f7fb;
+}
+
+/* Header */
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px;
+    background: #10243a;
+    color: white;
+    border-radius: 14px;
+    margin-bottom: 30px;
+}
+
+.admin-header h1 {
+    font-size: 27px;
+}
+
+.admin-header p {
+    color: #c5d4e3;
+    margin-top: 7px;
+}
+
+.admin-header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.admin-map-btn,
+.admin-home-btn {
+    padding: 12px 17px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: white;
+    font-size: 14px;
+}
+
+.admin-map-btn {
+    background: #0878d1;
+}
+
+.admin-home-btn {
+    background: #31516e;
+}
+
+/* Welcome */
+
+.admin-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.admin-welcome h2 {
+    color: #10243a;
+    margin-bottom: 8px;
+}
+
+.admin-welcome p {
+    color: #718096;
+}
+
+.admin-live {
+    color: #168653;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Statistics */
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.admin-stat-card {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    border: 1px solid #e8edf3;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    transition: 0.3s;
+}
+
+.admin-stat-card:hover {
+    transform: translateY(-4px);
+}
+
+.admin-stat-card span {
+    font-size: 25px;
+}
+
+.admin-stat-card h3 {
+    color: #718096;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+.admin-stat-card h1 {
+    color: #0878d1;
+    margin-top: 8px;
+    font-size: 30px;
+}
+
+/* Complaint Table */
+
+.admin-table-section {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+}
+
+.admin-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.admin-section-heading h2 {
+    color: #10243a;
+}
+
+.admin-section-heading p {
+    color: #718096;
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.admin-count {
+    background: #e8f3ff;
+    color: #0878d1;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.admin-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    min-width: 1100px;
+    border-collapse: collapse;
+}
+
+.admin-table th {
+    background: #edf3f9;
+    color: #334b65;
+    padding: 16px;
+    font-size: 12px;
+}
+
+.admin-table td {
+    padding: 16px;
+    vertical-align: top;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.admin-table td small {
+    display: block;
+    color: #8290a3;
+    margin-top: 6px;
+}
+
+.admin-description {
+    max-width: 200px;
+    overflow-wrap: anywhere;
+}
+
+/* Status Labels */
+
+.admin-status {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-reported {
+    background: #fff1d6;
+    color: #bd7900;
+}
+
+.status-progress {
+    background: #e2f0ff;
+    color: #0878d1;
+}
+
+.status-resolved {
+    background: #dcf7e8;
+    color: #168653;
+}
+
+/* Forms and Buttons */
+
+.admin-form {
+    min-width: 130px;
+}
+
+.admin-form select,
+.admin-department-form select {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.admin-update-btn,
+.admin-forward-btn {
+    width: 100%;
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+.admin-forward-btn {
+    background: #e9a23b;
+}
+
+.admin-forward-btn:hover {
+    background: #cc861f;
+}
+
+.department-cell {
+    min-width: 220px;
+}
+
+.department-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.admin-department-form {
+    min-width: 200px;
+}
+
+.admin-department-form label {
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.admin-department-form input,
+.admin-department-form textarea {
+    font-size: 13px;
+}
+
+.admin-department-form textarea {
+    height: 75px;
+}
+
+.admin-empty {
+    text-align: center;
+    padding: 40px !important;
+    color: #718096;
+}
+
+/* Footer */
+
+.admin-footer {
+    text-align: center;
+    padding: 25px;
+    color: #8290a3;
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+
+    .admin-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .admin-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .admin-container {
+        padding: 12px;
+    }
+
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-welcome {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .admin-header-actions {
+        flex-wrap: wrap;
+    }
+
+}
+/* Admin Logout Button */
+
+.admin-logout-btn {
+    padding: 12px 17px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: white;
+    background: #dc3545;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.admin-logout-btn:hover {
+    background: #b52a37;
+    transform: translateY(-2px);
+}

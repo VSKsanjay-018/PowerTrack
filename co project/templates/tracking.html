@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PowerTrack - Complaint Tracking</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .tracking-container {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .search-box, .complaint-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        input {
+            padding: 12px;
+            width: 65%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .details p {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            display: inline-block;
+        }
+
+        .reported {
+            background: #f39c12;
+        }
+
+        .progress {
+            background: #3498db;
+        }
+
+        .resolved {
+            background: #27ae60;
+        }
+
+        .pending {
+            background: #777;
+        }
+
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 8px;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 12px 5px;
+            border-radius: 8px;
+            background: #ddd;
+            font-size: 13px;
+        }
+
+        .step.active {
+            background: #27ae60;
+            color: white;
+        }
+
+        .message {
+            color: #d9534f;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="tracking-container">
+
+    <h1>⚡ PowerTrack</h1>
+    <h2>Track Your Power Outage Complaint</h2>
+
+    <div class="search-box">
+
+        <form action="/tracking" method="GET">
+
+            <input type="number"
+                   name="complaint_id"
+                   placeholder="Enter Complaint ID"
+                   value="{{ complaint_id }}"
+                   required>
+
+            <button type="submit">Track Complaint</button>
+
+        </form>
+
+    </div>
+
+    {% if complaint_id and not reports %}
+
+        <p class="message">
+            No complaint found with ID {{ complaint_id }}.
+            Please check your Complaint ID.
+        </p>
+
+    {% endif %}
+
+    {% for r in reports %}
+
+    <div class="complaint-card">
+
+        <h2>Complaint #{{ r.id }}</h2>
+
+        <div class="details">
+
+            <p><strong>Locality:</strong> {{ r.locality }}</p>
+
+            <p><strong>Street:</strong> {{ r.street }}</p>
+
+            <p><strong>Description:</strong> {{ r.description }}</p>
+
+            <p>
+                <strong>Complaint Status:</strong>
+                <span class="badge
+                    {% if r.status == 'Resolved' %}resolved
+                    {% elif r.status == 'In Progress' %}progress
+                    {% else %}reported{% endif %}">
+                    {{ r.status }}
+                </span>
+            </p>
+
+            <p><strong>BESCOM Reference:</strong>
+                {{ r.department_ref or 'Not Forwarded' }}
+            </p>
+
+            <p><strong>Department Status:</strong>
+                {{ r.department_status or 'Not Forwarded' }}
+            </p>
+
+            <p><strong>Assigned Technician:</strong>
+                {{ r.assigned_technician or 'Not Assigned' }}
+            </p>
+
+            <p><strong>Resolution Details:</strong>
+                {{ r.resolution_details or 'Pending' }}
+            </p>
+
+        </div>
+
+        {% if r.department_ref %}
+
+        <h3>Department Progress</h3>
+
+        <div class="steps">
+
+            {% set stages = ['Submitted', 'Assigned',
+                             'Technician Dispatched', 'Resolved'] %}
+
+            {% for stage in stages %}
+
+                <div class="step
+                    {% if stages.index(r.department_status) >= loop.index0 %}
+                        active
+                    {% endif %}">
+
+                    {{ stage }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <p class="message">
+            Your complaint has not yet been forwarded to BESCOM.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

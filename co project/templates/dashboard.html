@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PowerTrack Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .welcome-box {
+            background: linear-gradient(135deg, #123c69, #2874a6);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .welcome-box h2 {
+            margin-top: 0;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 13px 20px;
+            background: #2874a6;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .action-btn:hover {
+            background: #123c69;
+        }
+
+        .stat-card {
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .recent table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .recent th, .recent td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .recent th {
+            background: #2874a6;
+            color: white;
+        }
+
+        .track-link {
+            color: #2874a6;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .track-link:hover {
+            text-decoration: underline;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .status-reported {
+            background: #fff0cc;
+            color: #9a6700;
+        }
+
+        .status-progress {
+            background: #dceeff;
+            color: #1769aa;
+        }
+
+        .status-resolved {
+            background: #d8f5df;
+            color: #187a35;
+        }
+
+        .empty-message {
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>⚡ PowerTrack</h2>
+
+    <a href="/">Dashboard</a>
+    <a href="/report">Report Outage</a>
+    <a href="/tracking">Track Complaint</a>
+    <a href="/admin/map">Outage Map</a>
+    <a href="/admin">Admin Dashboard</a>
+
+</div>
+
+
+<div class="main">
+
+    <header>
+        <h1>{{ t['dashboard_title'] }}</h1>
+        <p>Welcome to your locality power monitoring system.</p>
+
+        <div class="language-selector">
+            <label>{{ t['language'] }}:</label>
+
+            <select onchange="window.location.href='/set-language/' + this.value">
+
+                <option value="en"
+                    {% if session.get('language', 'en') == 'en' %}selected{% endif %}>
+                    English
+                </option>
+
+                <option value="kn"
+                    {% if session.get('language') == 'kn' %}selected{% endif %}>
+                    ಕನ್ನಡ
+                </option>
+
+                <option value="hi"
+                    {% if session.get('language') == 'hi' %}selected{% endif %}>
+                    हिन्दी
+                </option>
+
+            </select>
+        </div>
+    </header>
+
+
+    <div class="welcome-box">
+
+        <h2>{{ t['welcome'] }} ⚡</h2>
+
+        <p>
+            Report electricity outages, track complaint progress
+            and stay informed about power interruptions in your locality.
+        </p>
+
+    </div>
+
+
+    <!-- Dashboard Statistics -->
+
+    <div class="cards">
+
+        <div class="card stat-card">
+            <h3>{{ t['total_reports'] }}</h3>
+            <h1>{{ total }}</h1>
+        </div>
+
+        <div class="card stat-card">
+            <h3>{{ t['active_outages'] }}</h3>
+            <h1>{{ active }}</h1>
+        </div>
+
+        <div class="card stat-card">
+            <h3>{{ t['resolved_reports'] }}</h3>
+            <h1>{{ resolved }}</h1>
+        </div>
+
+    </div>
+
+
+    <!-- Quick Actions -->
+
+    <section>
+
+        <h2>Quick Actions</h2>
+
+        <div class="quick-actions">
+
+            <a href="/report" class="action-btn">
+                + {{ t['report_outage'] }}
+            </a>
+
+            <a href="/tracking" class="action-btn">
+                {{ t['track_complaint'] }}
+            </a>
+
+            <a href="/admin/map" class="action-btn">
+                View Outage Map
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Recent Reports -->
+
+    <section class="recent">
+
+        <h2>{{ t['recent_reports'] }}</h2>
+
+        {% if reports %}
+
+        <table>
+
+            <tr>
+                <th>{{ t['complaint_id'] }}</th>
+                <th>{{ t['locality'] }}</th>
+                <th>{{ t['street'] }}</th>
+                <th>{{ t['status'] }}</th>
+                <th>Action</th>
+            </tr>
+
+            {% for r in reports %}
+
+            <tr>
+
+                <td>{{ r.id }}</td>
+
+                <td>{{ r.locality }}</td>
+
+                <td>{{ r.street }}</td>
+
+                <td>
+
+                    <span class="status
+                        {% if r.status == 'Resolved' %}
+                            status-resolved
+                        {% elif r.status == 'In Progress' %}
+                            status-progress
+                        {% else %}
+                            status-reported
+                        {% endif %}">
+
+                        {{ r.status }}
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <a class="track-link"
+                       href="/tracking?complaint_id={{ r.id }}">
+
+                        Track
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+
+        <p class="empty-message">
+            No outage reports available yet.
+        </p>
+
+        {% endif %}
+
+    </section>
+
+
+</div>
+
+</body>
+</html>
